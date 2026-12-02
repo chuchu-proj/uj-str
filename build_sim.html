@@ -67,6 +67,8 @@ button, input { font: inherit; color: inherit; }
 .hoard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; font-size: 14px; }
 .hoard-grid label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hoard-grid label.chk { grid-column: 1 / -1; justify-content: flex-start; }
+.hoard-grid label.sub { padding-left: 24px; }
+.hoard-grid label:has(:disabled) { opacity: .4; }
 .hoard-grid input[type=number], .hoard-grid input:not([type]) { width: 90px; background: #0d0f10; border: 1px solid #4a4f50;
   border-radius: 4px; padding: 4px 6px; text-align: center; }
 .hoard-grid input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; }
@@ -81,7 +83,8 @@ button, input { font: inherit; color: inherit; }
 /* 主體 */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; max-width: 1400px;
   margin: 0 auto; padding: 18px 16px 60px; }
-@media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+.layout > main { min-width: 0; }
+@media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
 .chip .k { font-size: 12px; color: var(--muted); }
@@ -169,6 +172,27 @@ td.r, th.r { text-align: right; }
 .eval td.mixed { color: var(--gold); }
 .eval small { color: var(--muted); }
 .note-sm { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.stat { background: #111314; border: 1px solid #2f3435; border-radius: 6px; padding: 4px 10px; min-width: 86px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat.hl { border-color: var(--gold-deep); }
+.stat.hl .v { color: var(--green); }
+.stat.gold .v { color: var(--gold); }
+.stat.top .k::after { content: " ▲最多"; color: var(--red); }
+.tip { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; border: 1px solid #4a4f50; border-radius: 50%;
+  color: var(--muted); font: 600 11px/1 sans-serif; cursor: help; vertical-align: middle; }
+.cta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.cta .btn { padding: 3px 12px; font-size: 13px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.tag { background: #111314; border: 1px solid #2f3435; border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+.tag.on { border-color: var(--gold-deep); color: var(--gold); }
+.tag.off { border-style: dashed; color: var(--muted); }
+.meter { height: 3px; background: #2f3435; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--green); }
+.meter.bad i { background: var(--red); }
+.pulse { animation: pulse 1.2s ease-in-out 3; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px rgba(233, 199, 127, .55); } }
 td.hoard-cell { color: var(--gold); font-weight: 700; }
 .eval .btn { padding: 2px 10px; font-size: 13px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
@@ -301,9 +325,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   <h3>屯田設定</h3>
   <div class="hoard-grid">
     <label>目前屯田令 <span><input type="number" id="hdCount" min="0" max="10"> / 10</span></label>
-    <label>下一個恢復剩餘 <input id="hdNext" placeholder="時:分，例如 2:15"></label>
-    <label class="chk"><input type="checkbox" id="hdBuy"> 每日購買屯田令（UTC+8 0 時重置，每日可買 3 個）</label>
-    <label class="chk"><input type="checkbox" id="hdBought"> 今天已經買過</label>
+    <label>下一個恢復剩餘 <input id="hdNext" placeholder="2:15" title="時:分"></label>
+    <label class="chk" title="每日 0 時（UTC+8）重置"><input type="checkbox" id="hdBuy"> 每日購買 3 個</label>
+    <label class="chk sub"><input type="checkbox" id="hdBought"> 今天已買</label>
     <label>資源點等級 <input type="number" id="hdLv" min="0" max="15" title="屯田的資源點等級；資源點類型可自由轉換，所以三種資源收益相同"></label>
     <label>聯盟科技屯田加成 <span><input type="number" id="hdUnion" min="0" step="0.1"> %</span></label>
   </div>
@@ -318,7 +342,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   <h3 id="ocrTitle">辨識建築</h3>
   <div class="guide" id="ocrGuide"></div>
   <div class="engine" id="engineBar" hidden></div>
-  <label class="drop" id="drop">點此選擇圖片，或把截圖拖曳 / 貼上到這裡<input type="file" id="ocrFile" accept="image/*" hidden></label>
+  <label class="drop" id="drop">選擇圖片，或拖曳 / 貼上（Ctrl+V）截圖<input type="file" id="ocrFile" accept="image/*" hidden></label>
   <canvas id="ocrCanvas"></canvas>
   <div class="ocr-scroll"><div class="ocr-grid" id="ocrGrid"></div></div>
   <div class="ocr-foot">
@@ -573,11 +597,12 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   // 規劃結果的屯田建議
   function hoardAdvice(steps, tl) {
     const h = state.hoard;
-    if (h.count == null && !h.lv) return `<div class="note-sm">點頂欄「屯田令」設定數量與資源點等級，可估算屯田能補多少資源並建議使用時機。</div>`;
+    if (h.count == null && !h.lv) return `<div class="cta">估算屯田時機<button class="btn gold" data-open-hoard>設定屯田令</button></div>`;
     const ob = hoardObtainable(tl.hours);
     const y = Object.fromEntries(RES.map(k => [k, hoardYield()]));
-    let html = `<div class="eval"><h4>屯田建議</h4><div>每次屯田可得：${y.Wood ? `<b>${fmt(y.Wood)}</b>（Lv${h.lv} 資源點，轉換為所需的資源類型）` : "—（未設定資源點等級）"}${h.union ? `，含聯盟加成 ${h.union}%` : ""}</div>`;
-    if (ob) html += `<div>完成前可取得屯田令：<b>${isFinite(ob.total) ? ob.total : "—"}</b> 個（目前 ${ob.current} + 恢復 ${ob.recover}${h.buy ? ` + 購買 ${ob.buy}` : ""}）</div>`;
+    let html = `<div class="eval"><h4>屯田建議<span class="tip" title="以「滿額前就使用、恢復不中斷」估算；超過倉庫上限的屯田收益遊戲中無法取得。">?</span></h4><div class="stats">
+      <div class="stat gold" title="Lv${h.lv} 資源點${h.union ? `，含聯盟加成 ${h.union}%` : ""}；屯田前把資源點轉成所需資源"><div class="k">每次屯田</div><div class="v">${y.Wood ? fmt(y.Wood) : `<button class="btn" data-open-hoard>設定等級</button>`}</div></div>
+      ${ob ? `<div class="stat" title="目前 ${ob.current} + 恢復 ${ob.recover}${h.buy ? ` + 購買 ${ob.buy}` : ""}"><div class="k">完成前可得屯田令</div><div class="v">${isFinite(ob.total) ? ob.total : "—"}</div></div>` : ""}</div>`;
     const need = RES.filter(k => tl.items[k] > 0);
     if (tl.tokenModel) {
       const rows = steps.map((st, i) => ({ st, i, use: tl.trace[i].hoard })).filter(r => r.use && RES.some(k => r.use[k]));
@@ -605,15 +630,15 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
           <td class="${!avail ? "" : ok ? "ok" : "bad"}">${!avail ? "未設定數量" : ok ? `夠用（累計 ${used}/${avail.total}）` : `不足 ${used - avail.total} 個`}</td></tr>`;
       }
       html += `</tbody></table></div>`;
-      if (ob && used > ob.total) html += `<div class="bad">屯田令不夠補足全部缺口，可改用「分開計算」等資源自然恢復，或增加購買。</div>`;
+      if (ob && used > ob.total) html += `<div class="cta"><span class="bad">屯田令不夠補足全部缺口</span><button class="btn" data-calc="split">改用分開計算</button><button class="btn" data-open-hoard>調整購買</button></div>`;
     } else if (!state.pooled) {
       const total = RES.reduce((a, k) => a + tl.waitBy[k], 0);
       const top = RES.reduce((a, k) => tl.waitBy[k] > tl.waitBy[a] ? k : a, "Wood");
       html += total > 0
-        ? `<div>等待時間主要卡在 <b class="bad">${RES_NAME[top]}</b>（${fmtHours(tl.waitBy[top])}，佔 ${Math.round(tl.waitBy[top] / total * 100)}%）。建議屯田時把資源點轉換為${RES_NAME[top]}${y[top] ? `，每次約可少等 ${fmtHours(y[top] / Math.max(1, tl.rate[top]))}` : ""}。</div>`
-        : `<div>目前庫存足夠，不需要等待，也不需要屯田。</div>`;
+        ? `<div>卡在 <b class="bad">${RES_NAME[top]}</b>（等 ${fmtHours(tl.waitBy[top])}，佔 ${Math.round(tl.waitBy[top] / total * 100)}%）→ 屯田選${RES_NAME[top]}${y[top] ? `，每次少等 ${fmtHours(y[top] / Math.max(1, tl.rate[top]))}` : ""}</div>`
+        : `<div class="ok">庫存足夠，不需等待</div>`;
     } else html += `<div>這條路徑不需要用屯田令補足。</div>`;
-    return html + `<div class="note-sm">屯田令以「滿額前就使用、恢復不中斷」估算；超過倉庫上限的屯田收益遊戲中會無法取得。</div></div>`;
+    return html + `</div>`;
   }
   const prioOf = bid => +state.priority[bid] || 0;
   // 優先升級建築：固定建築（含權重 0）與其他權重 > 0 的建築，權重高者在前，同權重依固定順序
@@ -751,7 +776,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const next = ml < main.maxLev ? main.levels[ml + 1].CloutLimit : null;
     $("summary").innerHTML = `
       <div class="chip"><div class="k">${esc(main.name)}</div><div class="v num">Lv ${ml} / ${main.maxLev}</div></div>
-      <div class="chip"><div class="k">總繁榮度${next ? `（下一級需 ${fmt(next)}）` : ""}</div><div class="v num ${next && sim.clout() < next ? "bad" : ""}">${fmt(sim.clout())}</div></div>
+      <div class="chip" ${next ? `title="君主殿下一級需 ${fmt(next)}"` : ""}><div class="k">總繁榮度</div><div class="v num">${fmt(sim.clout())}${next ? `<small style="color:var(--muted);font-size:13px"> / ${fmt(next)}</small>` : ""}</div>
+        ${next ? `<div class="meter ${sim.clout() < next ? "bad" : ""}"><i style="width:${Math.min(100, sim.clout() / next * 100)}%"></i></div>` : ""}</div>
       <div class="chip"><div class="k">建築戰鬥力</div><div class="v num">${fmt(sim.power())}</div></div>`;
     const list = prioList();
     $("prio").innerHTML = `<span class="prio-title">優先升級</span>` +
@@ -761,7 +787,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
           <input type="number" min="0" max="99" value="${prioOf(bid)}" data-prio="${bid}" title="優先權重，0 = 不優先">
           ${pinned ? "" : `<button class="prio-del" data-prio-del="${bid}" title="移除">×</button>`}</span>`;
       }).join("") +
-      `<span class="prio-empty" title="補繁榮度時先升權重高的建築，其餘建築從等級最低的開始；同等級時挑升級後最貼近門檻的。其他建築可在右側面板設定權重後加入。">權重越大越先升，0 = 不優先</span>`;
+      `<span class="tip" title="權重越大越先升，0 = 不優先。補繁榮度時先升權重高的建築，其餘從等級最低的開始。其他建築可在右側面板設定權重後加入。">?</span>`;
   }
   function prow(icon, k, v) {
     return `<div class="prow"><div class="ic">${icon}</div><div class="k">${k}</div><div class="v num">${v}</div></div>`;
@@ -811,8 +837,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       </div>
       ${bid === MAIN ? "" : `<div class="plan-ctl">
         <span style="color:var(--muted);font-size:14px">優先權重</span>
-        <input type="number" min="0" max="99" value="${prioOf(bid)}" data-prio="${bid}">
-        <span style="color:var(--muted);font-size:12px">0 = 不優先，數字越大越先升</span>
+        <input type="number" min="0" max="99" value="${prioOf(bid)}" data-prio="${bid}" title="0 = 不優先，越大越先升">
       </div>`}`;
   }
   function renderInputs() {
@@ -875,10 +900,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
           ${(cls === "good" || cls === "mixed") && prioOf(pb) !== top ? `<button class="btn gold" data-eval-prio="${pb}" data-w="${top}">設為最優先</button>` : ""}</td></tr>`);
     }
     if (!rows.length) return "";
-    return `<div class="eval"><h4>產能建築評估</h4>
+    return `<div class="eval"><h4>產能建築評估<span class="tip" title="比較產能建築設為最優先與否，達成目標${state.timeAbs ? "的完成時間" : "所需的總時間"}${pooled ? "與屯田量" : ""}（目前：${fmtAt(base.tl.hours)}${pooled ? `，屯田 ${wanShort(itemSum(base.tl))}` : ""}）。">?</span></h4>
       <div class="scroll"><table><thead><tr><th>建築</th><th>產出</th><th>目前</th><th class="r">下一級增產</th>
-        <th class="r">設為最優先</th><th class="r">不設優先</th><th>結論</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
-      <div style="color:var(--muted);font-size:12px;margin-top:4px">比較達成目標${state.timeAbs ? "的完成時間" : "所需的總時間"}${pooled ? "與需用屯田令的量" : ""}（目前設定：${fmtAt(base.tl.hours)}${pooled ? `，屯田 ${wanShort(itemSum(base.tl))}` : ""}）。產能建築升級後，每小時回復量會跟著提高。</div></div>`;
+        <th class="r">設為最優先</th><th class="r">不設優先</th><th>結論</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
   }
   let lastPlanArgs = null, lastDebugPlan = null;
   function runPlan(bid = state.selected, target = +$("planLev").value) {
@@ -898,50 +922,42 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       lack = RES.filter(k => state.stock[k] != null && state.stock[k] < total[k])
         .map(k => `${RES_NAME[k]}差 ${fmt(total[k] - state.stock[k])}`);
     }
-    let timeInfo = "";
-    if (tl) {
-      timeInfo = isFinite(tl.hours)
-        ? `<div>${state.timeAbs ? `預計完成 <b class="ok">${fmtAt(tl.hours)}</b>（耗時 ${fmtHours(tl.hours)}，` : `預計耗時 <b class="ok">${fmtHours(tl.hours)}</b>（`}依目前庫存與每小時回復量，${CALC_NAME[state.calcMode]}）</div>`
-        : `<div class="bad">${tl.blocked === "all" ? "資源合計" : RES_NAME[tl.blocked]}不足且沒有回復量，無法完成。請輸入每小時回復量。</div>`;
+    const share = k => totalAll ? Math.round(total[k] / totalAll * 100) : 0;
+    const stat = (k, v, cls = "", title = "") => `<div class="stat ${cls}"${title ? ` title="${title}"` : ""}><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    const dur = h => state.timeAbs ? fmtAt(h) : fmtHours(h);
+    const stats = [stat("步數", p.steps.length)];
+    for (const k of RES) stats.push(stat(`${RES_NAME[k]} ${share(k)}%`, fmt(total[k]), totalAll && k === top ? "top" : ""));
+    stats.push(stat("完成後繁榮度", fmt(p.clout())));
+    let extra = "";
+    if (tl && isFinite(tl.hours)) {
+      stats.push(stat(state.timeAbs ? "預計完成" : "預計耗時", dur(tl.hours), "hl", `${CALC_NAME[state.calcMode]}${state.timeAbs ? `，耗時 ${fmtHours(tl.hours)}` : ""}`));
       const need = RES.filter(k => tl.items[k] > 0);
-      if (tl.tokenModel && isFinite(tl.hours)) {
-        // 對照「最少屯田令」：同一條路徑、同樣在此時間完成，只在期限到時才屯田（缺口換算成次數）
-        const lean = timeline(p.steps, "lean"), Yd = hoardYield();
-        const leanTimes = RES.reduce((a, k) => a + Math.ceil(lean.items[k] / Yd), 0);
-        const diff = tl.tokensUsed - leanTimes;
-        timeInfo += `<div style="color:var(--gold)">使用屯田 <b>${tl.tokensUsed}</b> 次${tl.bought ? `（其中購買 ${tl.bought} 個）` : ""}，每次 ${fmt(Yd)}，完成時剩屯田令 ${tl.hoardEnd.held} 個
-          <div style="color:var(--muted);font-size:12px">缺哪種資源就立刻屯田補上，屯田令不夠才等待產出或恢復。
-          對照（同一條路徑）：最少屯田令 ${leanTimes} 次、${state.timeAbs ? fmtAt(lean.hours) : fmtHours(lean.hours)}${diff > 0 ? `，改用最少屯田令可少屯 <b style="color:var(--green)">${diff}</b> 次` : diff < 0 ? `，反而要多屯 ${-diff} 次（目前的屯田方式已是最少）` : "，次數相同"}</div></div>`;
-      } else if (state.pooled && isFinite(tl.hours)) {
-        // 對照兩種用屯田令的方式（同一條路徑）
-        const fast = tl.fast || timeline(p.steps, "pooled"), lean = state.calcMode === "lean" ? tl : timeline(p.steps, "lean");
-        const tot = x => RES.reduce((a, k) => a + x.items[k], 0);
-        if (fast.tokenModel) {
-          // 已設定屯田：以屯田次數比較（最少屯田令的缺口換算成次數）
-          const Yd = hoardYield(), leanTimes = RES.reduce((a, k) => a + Math.ceil(lean.items[k] / Yd), 0);
-          timeInfo += `<div style="color:var(--muted);font-size:12px">對照（同一條路徑）：總資源量（最快）屯田 ${fast.tokensUsed} 次、${state.timeAbs ? fmtAt(fast.hours) : fmtHours(fast.hours)}；
-            最少屯田令 ${leanTimes} 次、${state.timeAbs ? fmtAt(lean.hours) : fmtHours(lean.hours)}${fast.tokensUsed > leanTimes ? `，可少屯 <b style="color:var(--green)">${fast.tokensUsed - leanTimes}</b> 次` : ""}</div>`;
-        } else
-        timeInfo += `<div style="color:var(--muted);font-size:12px">對照（同一條路徑）：總資源量（最快）屯田令 ${fmt(tot(fast))}、${state.timeAbs ? fmtAt(fast.hours) : fmtHours(fast.hours)}；
-          最少屯田令 ${fmt(tot(lean))}、${state.timeAbs ? fmtAt(lean.hours) : fmtHours(lean.hours)}${tot(fast) > tot(lean) ? `，可少用 <b style="color:var(--green)">${fmt(tot(fast) - tot(lean))}</b>` : ""}</div>`;
+      if (tl.tokenModel) {
+        stats.push(stat("屯田", `${tl.tokensUsed} 次`, "gold", `每次 ${fmt(hoardYield())}${tl.bought ? `，其中購買 ${tl.bought} 個` : ""}；缺資源就立刻屯田`));
+        stats.push(stat("完成時剩屯田令", tl.hoardEnd.held));
       }
-      if (state.pooled && isFinite(tl.hours) && need.length)
-        timeInfo += `<div style="color:var(--gold)">${state.calcMode === "lean" ? "需用屯田令補足" : "途中需用屯田令補足（最大缺口）"}：${need.map(k => {
+      // 只在「總資源量（最快）」時提示可改用「最少屯田令」（同一條路徑、同時完成）
+      if (state.calcMode === "pooled") {
+        const lean = timeline(p.steps, "lean"), Yd = hoardYield();
+        const cur = tl.tokenModel ? tl.tokensUsed : RES.reduce((a, k) => a + tl.items[k], 0);
+        const alt = tl.tokenModel ? RES.reduce((a, k) => a + Math.ceil(lean.items[k] / Yd), 0) : RES.reduce((a, k) => a + lean.items[k], 0);
+        if (cur - alt >= (tl.tokenModel ? 1 : 1000))
+          extra += `<div class="cta">改用最少屯田令可少${tl.tokenModel ? `屯 <b class="ok">${cur - alt}</b> 次` : `用 <b class="ok">${fmt(cur - alt)}</b>`}（${dur(lean.hours)} 完成）<button class="btn gold" data-calc="lean">改用</button></div>`;
+      }
+      if (state.pooled && need.length && !tl.tokenModel)
+        extra += `<div style="color:var(--gold)">屯田補足：${need.map(k => {
             const i = tl.lowAt[k], st = p.steps[i];
             return `${RES_NAME[k]} ${fmt(tl.items[k])}<small style="color:var(--muted)">（第 ${i + 1} 步 ${esc(st.name)} Lv${st.lev}）</small>`;
-          }).join("、")}
-          <div style="color:var(--muted);font-size:12px">${state.calcMode === "lean"
-            ? "每一步等到資源各自足夠才升級，只在期限（與最快方式同時完成）到時才用屯田令補足。"
-            : "缺口發生在途中；補足後產出會繼續累積，所以完成時仍可能有剩餘。"}完成時剩餘：${RES.map(k => `${RES_NAME[k]} ${fmt(Math.round(tl.stock[k] + tl.items[k]))}`).join("、")}</div></div>`;
+          }).join("、")}<span class="tip" title="${state.calcMode === "lean" ? "每一步等資源各自足夠才升，期限到時才用屯田令補足" : "缺口發生在途中，補足後產出繼續累積"}。完成時剩餘：${RES.map(k => `${RES_NAME[k]} ${fmt(Math.round(tl.stock[k] + tl.items[k]))}`).join("、")}">?</span></div>`;
+    } else if (tl) {
+      extra += `<div class="cta"><span class="bad">${tl.blocked === "all" ? "資源合計" : RES_NAME[tl.blocked]}不足且沒有產量</span><button class="btn gold" data-fill-rate>填入產量</button></div>`;
+    } else {
+      extra += `<div class="cta">${lack.length ? `<span class="bad">庫存不足：${lack.join("、")}</span>` : ""}填入庫存與產量即可估算耗時<button class="btn gold" data-ocr-mode="res">辨識資源</button><button class="btn" data-fill-rate>手動輸入</button></div>`;
     }
-    const share = k => totalAll ? Math.round(total[k] / totalAll * 100) : 0;
-    const topInfo = totalAll ? `<div>消耗最大：<b class="bad">${RES_NAME[top]} ${fmt(total[top])}</b>（佔 ${share(top)}%；${RES.filter(k => k !== top).map(k => `${RES_NAME[k]} ${share(k)}%`).join("、")}）</div>` : "";
     $("planTitle").textContent = `升級路徑：${builds[bid].name} → Lv${Math.min(target, builds[bid].maxLev)}`;
-    $("planInfo").innerHTML = `${err ? `<div class="bad">規劃中斷：${esc(err)}</div>` : ""}
-      共 <b>${p.steps.length}</b> 步　總消耗 ${RES.map(k => `${RES_NAME[k]} <b class="num">${fmt(total[k])}</b>`).join("　")}
-      　完成後繁榮度 ${fmt(p.clout())}${topInfo}${!tl && lack.length ? `<div class="bad">庫存不足：${lack.join("、")}</div>` : ""}${timeInfo}
+    $("planInfo").innerHTML = `${err ? `<div class="bad">規劃中斷：${esc(err)}</div>` : ""}<div class="stats">${stats.join("")}</div>${extra}
       ${tl && isFinite(tl.hours) ? hoardAdvice(p.steps, tl) : ""}
-      ${tl ? evaluateProducers(bid, target, plan) : `<div style="color:var(--muted);font-size:12px;margin-top:4px">在頂欄輸入庫存與每小時回復量（萬），可估算耗時並評估產能建築是否划算。</div>`}`;
+      ${tl ? evaluateProducers(bid, target, plan) : ""}`;
     $("planSteps").innerHTML = p.steps.length ? `<table><thead><tr><th>#</th><th>建築</th><th>Lv</th><th>原因</th>
       ${RES.map(k => `<th class="r">${RES_NAME[k]}</th>`).join("")}<th class="r">繁榮度</th>${tl ? '<th class="r">時間點</th>' : ""}${tl && tl.tokenModel ? "<th>升級前屯田</th>" : ""}</tr></thead><tbody>
       ${p.steps.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${s.lev}</td><td class="reason-${s.reason}">${s.reason}</td>
@@ -1081,8 +1097,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const d = sharePayload(), url = shareUrl();
     pendingShare = null;
     $("shareTitle").textContent = "分享設定";
-    $("shareBody").innerHTML = `連結包含：建築等級、庫存與每小時產量、優先權重、計算方式（${CALC_NAME[d.calcMode]}）、屯田設定、時間顯示方式。截圖不會分享。
-      ${d.plan ? `<br>也包含目前算出的升級路徑：<b>${esc(builds[d.plan.bid].name)} → Lv${d.plan.target}</b>，對方開啟後會自動計算。` : "<br>尚未計算升級路徑；先按「計算路徑」再分享，可一併分享路徑。"}`;
+    $("shareBody").innerHTML = `<div class="tags">${["建築等級", "庫存與產量", "優先權重", CALC_NAME[d.calcMode], "屯田設定"].map(t => `<span class="tag on">${t}</span>`).join("")}
+      ${d.plan ? `<span class="tag on" title="對方開啟後自動計算">路徑 ${esc(builds[d.plan.bid].name)} → Lv${d.plan.target}</span>` : `<span class="tag off" title="先按「計算路徑」再分享，可一併分享路徑">未含路徑</span>`}</div>`;
     $("shareUrl").value = url;
     $("shareAction").textContent = "複製連結";
     $("shareMsg").textContent = "";
@@ -1121,8 +1137,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     if (!d || !d.levels) { history.replaceState(null, "", location.pathname); return; }
     pendingShare = d;
     $("shareTitle").textContent = "載入分享的設定？";
-    $("shareBody").innerHTML = `這個連結包含：君主殿 Lv${d.levels[MAIN] ?? "?"}、計算方式「${CALC_NAME[d.calcMode] || "?"}」${d.plan && builds[d.plan.bid] ? `、升級路徑 ${esc(builds[d.plan.bid].name)} → Lv${d.plan.target}` : ""}。
-      <br><span class="bad">載入後會取代你目前在這個瀏覽器的設定。</span>`;
+    $("shareBody").innerHTML = `<div class="tags"><span class="tag on">君主殿 Lv${d.levels[MAIN] ?? "?"}</span><span class="tag on">${CALC_NAME[d.calcMode] || "?"}</span>
+      ${d.plan && builds[d.plan.bid] ? `<span class="tag on">路徑 ${esc(builds[d.plan.bid].name)} → Lv${d.plan.target}</span>` : ""}</div>
+      <span class="bad">會取代目前的設定</span>`;
     $("shareUrl").value = location.href;
     $("shareAction").textContent = "載入";
     $("shareMsg").textContent = "";
@@ -1136,6 +1153,21 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     if (lastPlanArgs) runPlan(...lastPlanArgs);
   });
   $("planBox").addEventListener("click", e => {
+    const t = e.target.closest("[data-calc],[data-open-hoard],[data-fill-rate],[data-ocr-mode]");
+    if (t) {
+      if (t.dataset.calc) { $("calcMode").value = t.dataset.calc; $("calcMode").dispatchEvent(new Event("change")); }
+      else if (t.hasAttribute("data-open-hoard")) $("hoardOpen").click();
+      else if (t.dataset.ocrMode) openOcr(t.dataset.ocrMode);
+      else {
+        state.topFold = false; save(); syncFold();
+        const empty = RES.map(k => $("rt" + k)).filter(i => i.value === "");
+        const els = (empty.length ? empty : RES.map(k => $("st" + k))).map(i => i.closest(".res"));
+        els.forEach(el => { el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        (empty[0] || $("stWood")).focus({ preventScroll: true });
+      }
+      return;
+    }
     const b = e.target.closest("[data-eval-prio]");
     if (!b || !lastPlanArgs) return;
     setPriority(+b.dataset.evalPrio, +b.dataset.w);
@@ -1173,6 +1205,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   const OCR_SLOTS = [];
   LAYOUT.forEach((r, ri) => r.bids.forEach((bid, ci) => OCR_SLOTS.push({ bid, ri, ci })));
   let pending = null, paddle = null;
+  const GRID_MIN_SCORE = 0.25;   // 標籤定位分數低於此值視為找不到版面
+  const isMobile = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 
   function pixelType(d, i) {
     const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -1225,6 +1259,15 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       T: integral(w, h, (x, y) => textMask(d, (y * w + x) * 4)),
     };
   }
+  // 只對原圖的一小塊建積分圖（座標仍用原圖座標），避免整張高解析度截圖逐點計算
+  function masksAround(full, x0, y0, x1, y1) {
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(full.width, Math.ceil(x1)); y1 = Math.min(full.height, Math.ceil(y1));
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0), W = full.width, d = full.data;
+    const at = (x, y) => ((y + y0) * W + x + x0) * 4;
+    const S = integral(w, h, (x, y) => pillMask(d, at(x, y))), T = integral(w, h, (x, y) => textMask(d, at(x, y)));
+    return { w: full.width, h: full.height, S: (a, b, c, e) => S(a - x0, b - y0, c - x0, e - y0), T: (a, b, c, e) => T(a - x0, b - y0, c - x0, e - y0) };
+  }
   function locateGrid(img) {
     const WH = 520, k = WH / img.height, ww = Math.round(img.width * k);
     const cv = document.createElement("canvas"); cv.width = ww; cv.height = WH;
@@ -1238,13 +1281,28 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       for (const s of OCR_SLOTS) sum += labelScore(S, ox + REF.cols[s.ci] * sc, oy + (REF.row0 + REF.pitch * s.ri) * sc, REF.lw * sc, REF.lh * sc);
       return sum / OCR_SLOTS.length;
     };
-    for (let f = 0.8; f <= 1.2001; f += 0.02) {
-      const sc = img.height / REF.h * f * k;
-      for (let ox = -0.3 * ww; ox <= 0.3 * ww; ox += 2)
-        for (let oy = -200 * sc; oy <= 200 * sc; oy += 2) {
-          const v = evalCfg(f, ox, oy);
-          if (v > best.score) best = { score: v, f, ox, oy };
-        }
+    // 先依解析度推算：高度等比縮放（含／不含標題列），水平靠左、置中或靠右，只在附近小範圍微調
+    const sc1 = WH / REF.h;
+    for (let f = 0.96; f <= 1.0601; f += 0.02) {
+      const sc = sc1 * f, gw = 1920 * sc;
+      for (const ax of new Set([0, Math.round((ww - gw) / 2), Math.round(ww - gw)]))
+        for (let ox = ax - 40 * sc; ox <= ax + 40 * sc; ox += 2)
+          for (let oy = -80 * sc; oy <= 80 * sc; oy += 2) {
+            const v = evalCfg(f, ox, oy);
+            if (v > best.score) best = { score: v, f, ox, oy };
+          }
+    }
+    // 推算不到時：手機直接交給辨識引擎（大範圍搜尋在手機上要好幾秒）；桌機才做大範圍搜尋
+    if (best.score < GRID_MIN_SCORE) {
+      if (isMobile) return { score: best.score, scale: img.height / REF.h * best.f, ox: best.ox / k, oy: best.oy / k, quick: true };
+      for (let f = 0.8; f <= 1.2001; f += 0.02) {
+        const sc = sc1 * f;
+        for (let ox = -0.3 * ww; ox <= 0.3 * ww; ox += 2)
+          for (let oy = -200 * sc; oy <= 200 * sc; oy += 2) {
+            const v = evalCfg(f, ox, oy);
+            if (v > best.score) best = { score: v, f, ox, oy };
+          }
+      }
     }
     for (let f = best.f - 0.02; f <= best.f + 0.02; f += 0.005)
       for (let ox = best.ox - 2; ox <= best.ox + 2; ox += 0.5)
@@ -1255,14 +1313,15 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const scale = img.height / REF.h * best.f;
     return { score: best.score, scale, ox: best.ox / k, oy: best.oy / k };
   }
-  function extractLabel(full, S, grid, slot) {
+  function extractLabel(full, grid, slot) {
     const s = grid.scale, w = full.width;
     let cx = grid.ox + REF.cols[slot.ci] * s, cy = grid.oy + (REF.row0 + REF.pitch * slot.ri) * s;
     const lw = REF.lw * s, lh = REF.lh * s;
-    // 個別微調位置
+    // 個別微調位置：只在標籤附近建原解析度遮罩
+    const M = masksAround(full, cx - lw * 0.75 - 9 * s, cy - lh * 1.6 - 7 * s, cx + lw * 0.75 + 9 * s, cy + lh * 1.6 + 7 * s);
     let bs = -9, bx = cx, by = cy;
     for (let dx = -8 * s; dx <= 8 * s; dx += 1) for (let dy = -6 * s; dy <= 6 * s; dy += 1) {
-      const v = labelScore(S, cx + dx, cy + dy, lw, lh);
+      const v = labelScore(M, cx + dx, cy + dy, lw, lh);
       if (v > bs) { bs = v; bx = cx + dx; by = cy + dy; }
     }
     cx = bx; cy = by;
@@ -1477,10 +1536,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
         <span class="s">比對「${stock ? stock.text + (stock.unit > 1 ? "萬" : "") : "?"}」「${rate ? rate.text : "?"}/小時」${okAll ? "" : " · 不確定"}</span>`;
       $("ocrGrid").appendChild(item);
     }
-    pending = { mode: "res", img, rows, unsure, restored: restoringShot, lowRes: img.height < LOWRES_HEIGHT, reason: rows ? "" : "找不到資源詳情的版面（截圖解析度可能太低）" };
+    pending = { mode: "res", img, rows, unsure, restored: restoringShot, lowRes: img.height < LOWRES_HEIGHT, reason: rows ? "" : "找不到資源版面" };
     $("ocrApply").disabled = false;
-    status.textContent = !rows ? "找不到資源詳情的版面，可下載辨識引擎再試，或手動輸入。"
-      : unsure ? `資源詳情：${unsure} 項不確定（紅框），請確認後套用。` : "資源詳情：辨識完成，確認後套用。";
+    status.textContent = !rows ? "找不到資源版面" : unsure ? `${unsure} 項不確定（紅框）` : "完成，確認後套用";
     startEngine(pending);
   }
 
@@ -1520,20 +1578,20 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     bar.hidden = !wantEngine(pending) && engine.state !== "loading";
     bar.className = "engine " + engine.state;
     if (engine.state === "idle" || engine.state === "manual") {
-      const why = pending && pending.reason ? pending.reason + "。"
-        : unsure ? `${unsure} 項無法確定（紅框）。` : pending ? `截圖解析度較低（${pending.img.width}×${pending.img.height}），自動比對可能出錯。` : "";
-      bar.innerHTML = `<span class="msg">${why}可手動修正，或下載備援的文字辨識引擎（PaddleOCR，${ENGINE_SIZE}，只下載一次，之後由瀏覽器快取）再試。</span>
-        <button class="btn gold" data-engine="load">下載辨識引擎</button>
+      const why = pending && pending.reason ? pending.reason
+        : unsure ? `${unsure} 項不確定` : pending ? `解析度較低（${pending.img.width}×${pending.img.height}）` : "";
+      bar.innerHTML = `<span class="msg">${why}</span>
+        <button class="btn gold" data-engine="load" title="PaddleOCR，只下載一次，之後由瀏覽器快取">${pending && pending.reason ? "改用辨識引擎" : "用辨識引擎再試"}（${ENGINE_SIZE}）</button>
         ${engine.state === "idle" ? '<button class="btn" data-engine="manual">手動修正</button>' : ""}`;
     } else if (engine.state === "loading") {
-      bar.innerHTML = `<span class="msg">${esc(engine.step || "下載辨識引擎")}… ${Math.round(engine.progress * 100)}%（完成後自動重新辨識紅框項目）</span>
+      bar.innerHTML = `<span class="msg">${esc(engine.step || "下載辨識引擎")} ${Math.round(engine.progress * 100)}%</span>
         <span class="prog"><i style="width:${engine.progress * 100}%"></i></span>`;
     } else if (engine.state === "ready") {
       bar.innerHTML = wantEngine(pending) && !pending.running
-        ? `<span class="msg">${pending.restored ? "這是上次的截圖。" : ""}辨識引擎已就緒，可只針對紅框或低解析度的項目再辨識。</span><button class="btn gold" data-engine="run">用辨識引擎辨識</button>`
-        : `<span class="msg">辨識引擎已就緒。</span>`;
+        ? `<span class="msg">${pending.restored ? "上次的截圖" : ""}</span><button class="btn gold" data-engine="run">${needCount(pending) ? `用辨識引擎讀 ${needCount(pending)} 項` : "用辨識引擎再讀一次"}</button>`
+        : `<span class="msg ok">辨識引擎已就緒</span>`;
     } else {
-      bar.innerHTML = `<span class="msg">辨識引擎下載失敗：${esc(engine.error)}。仍可手動輸入等級。</span>
+      bar.innerHTML = `<span class="msg bad">下載失敗：${esc(engine.error)}</span>
         <button class="btn" data-engine="load">重試</button>`;
     }
   }
@@ -1567,6 +1625,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
         paddle = await mod.PaddleOCR.create({
           textDetectionModelName: PADDLE_MODELS.det, textDetectionModelAsset: { url: det },
           textRecognitionModelName: PADDLE_MODELS.rec, textRecognitionModelAsset: { url: rec },
+          // 只辨識小塊裁切時計算量很小，WebGPU 首次編譯約 3 秒反而較慢（暖機後與 WASM 相近），所以固定用 WASM
           ortOptions: { backend: "wasm" },
         });
       } finally { URL.revokeObjectURL(det); URL.revokeObjectURL(rec); }
@@ -1661,14 +1720,13 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     await new Promise(r => setTimeout(r, 20));
     const grid = locateGrid(img);
     let labels, reason = "";
-    if (grid.score < 0.25) {
+    if (grid.score < GRID_MIN_SCORE) {
       if (readResScreen(full)) { status.textContent = "這張是「資源詳情」畫面，請改用「辨識資源」。"; return; }
-      // 定位不到建築標籤（多半是解析度太低）：列出空白欄位，交給辨識引擎讀整張圖
+      // 定位不到建築標籤（解析度太低，或手機上依解析度推算不到）：列出空白欄位，交給辨識引擎讀建築區
       labels = OCR_SLOTS.map(s => ({ slot: s, ok: false }));
-      reason = "找不到建築標籤（截圖解析度可能太低，或不是拖動到最底部的建造總覽）";
+      reason = "找不到建築標籤";
     } else {
-      const S = masks(full.width, full.height, full.data);
-      labels = OCR_SLOTS.map(s => Object.assign({ slot: s }, extractLabel(full, S, grid, s)));
+      labels = OCR_SLOTS.map(s => Object.assign({ slot: s }, extractLabel(full, grid, s)));
     }
     ctx.lineWidth = Math.max(2, 3 * grid.scale);
     for (const L of labels) {
@@ -1718,8 +1776,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     pending = { mode: "build", full, img, labels, reason, lowRes: img.height < LOWRES_HEIGHT, restored: !!restoredAt };
     updateHint();
     const unsure = needCount(pending);
-    status.textContent = restoredNote + (reason ? "找不到建築標籤，可下載辨識引擎再試，或手動輸入。"
-      : unsure ? `${unsure} 項需手動確認（紅框）。` : "完成，請確認君主殿等級後套用。");
+    status.textContent = restoredNote + (reason ? "找不到建築標籤" : unsure ? `${unsure} 項需確認（紅框）` : "完成，確認君主殿等級後套用");
     startEngine(pending);
   }
   // 有不確定的項目或解析度太低時：引擎已就緒就直接辨識，曾同意下載則自動下載
@@ -1854,8 +1911,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     job.running = false; job.done = true; job.reason = "";
     if (pending !== job) return;   // 已換成新截圖
     renderEngine();
-    status.textContent = miss ? `完成，${miss} 項需手動確認（紅框）。`
-      : job.mode === "res" ? "資源詳情：辨識完成，確認後套用。" : "完成，請確認君主殿等級後套用。";
+    status.textContent = miss ? `完成，${miss} 項需確認（紅框）`
+      : job.mode === "res" ? "完成，確認後套用" : "完成，確認君主殿等級後套用";
   }
   function updateHint() {
     if (!pending) return;
@@ -1904,17 +1961,13 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   const OCR_GUIDE = {
     build: {
       title: "辨識建築",
-      steps: ["在遊戲中點選<b>「建造總覽」</b>。", "把建築列表<b>拖動到最底部</b>（看得到 8 階的民居、錢莊、軍事府）。",
-        "截圖後在這裡貼上（Ctrl+V）、拖曳或選擇圖片。"],
-      note: "自動辨識各建築等級，只需要確認君主殿等級。",
-      img: "build_sim_assets/example_build.webp", caption: "範例：拖動到最底部的建造總覽",
+      steps: ["開啟<b>建造總覽</b>", "拖到<b>最底部</b>（看得到民居、錢莊、軍事府）", "截圖後貼到下方"],
+      img: "build_sim_assets/example_build.webp", caption: "範例",
     },
     res: {
       title: "辨識資源",
-      steps: ["在遊戲中開啟<b>「資源詳情」</b>畫面（左側列出糧草、木材、石料、銅幣）。",
-        "截圖後在這裡貼上（Ctrl+V）、拖曳或選擇圖片。"],
-      note: "自動填入木材、石料、銅幣的目前庫存與每小時產量。",
-      img: "build_sim_assets/example_res.webp", caption: "範例：資源詳情畫面",
+      steps: ["開啟<b>資源詳情</b>", "截圖後貼到下方"],
+      img: "build_sim_assets/example_res.webp", caption: "範例",
     },
   };
   let ocrMode = "build";
@@ -1923,9 +1976,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const g = OCR_GUIDE[mode === "res" ? "res" : "build"];
     $("ocrTitle").textContent = mode === "auto" ? "截圖辨識" : g.title;
     $("ocrGuide").innerHTML = mode === "auto" ? "" : `<div><ol>${g.steps.map(t => `<li>${t}</li>`).join("")}</ol>
-      <div class="note">${g.note}圖片只在你的瀏覽器裡處理，不會上傳。</div></div>
+      <div class="note">圖片只在本機處理，不會上傳</div></div>
       <figure><a href="${g.img}" target="_blank" rel="noopener"><img src="${g.img}" alt="${g.caption}" loading="lazy"></a>
-      <figcaption>${g.caption}（點圖放大）</figcaption></figure>`;
+      <figcaption>${g.caption} · 點圖放大</figcaption></figure>`;
     $("ocrMainWrap").hidden = true;   // 君主殿等級改在辨識結果的最上方輸入
   }
   function openOcr(mode) {
@@ -2044,8 +2097,10 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   function hoardPreview() {
     const lv = Math.max(0, Math.min(15, Math.round(+$("hdLv").value || 0)));
     const union = +$("hdUnion").value || 0;
-    $("hdPreview").innerHTML = `每次屯田可得：<b>${fmt(Math.round(RES_GROUND_OUTPUT[lv] * HOARD.hours * (1 + union / 100)))}</b>（木材、石料、銅錢皆同，屯田前轉換資源點類型即可）
-      <br><span style="color:var(--muted)">＝ 資源點每小時產量 × 24 小時 × (1 + 聯盟科技屯田加成)。屯田令上限 10 個，每 3 小時恢復 1 個。</span>`;
+    $("hdPreview").innerHTML = `每次屯田可得 <b>${fmt(Math.round(RES_GROUND_OUTPUT[lv] * HOARD.hours * (1 + union / 100)))}</b><span class="tip" title="＝ 資源點每小時產量 × 24 小時 × (1 + 聯盟加成)；三種資源相同，屯田前轉換資源點類型即可。屯田令上限 10 個，每 3 小時恢復 1 個。">?</span>`;
+    // 未勾每日購買時「今天已買」無意義；屯田令已滿時沒有恢復倒數
+    $("hdBought").disabled = !$("hdBuy").checked;
+    $("hdNext").disabled = +$("hdCount").value >= HOARD.cap;
   }
   $("hoardOpen").addEventListener("click", () => {
     const h = state.hoard, cur = hoardNow();
