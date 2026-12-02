@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=zh-Hant><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>武將技能檢視表</title><link rel=icon href=favicon.a83e874d.ico sizes=any><link rel=icon type=image/png href=favicon.3fe96244.png><link rel=apple-touch-icon href=favicon.3fe96244.png><link rel=stylesheet href=app.db12f86c.css><body>
+<!DOCTYPE html><html lang=zh-Hant><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>武將技能檢視表</title><link rel=icon href=favicon.a83e874d.ico sizes=any><link rel=icon type=image/png href=favicon.3fe96244.png><link rel=apple-touch-icon href=favicon.3fe96244.png><link rel=stylesheet href=app.227aeb93.css><body>
   
   <nav class=site-tabs role=tablist aria-label=頁面切換>
     <div class=site-tabs-inner>
@@ -11,7 +11,7 @@
   
   <header class=hero-banner>
     <div class=hero-banner-inner>
-      <div class=eyebrow>武將資料庫 · 星級動態運算版</div>
+      <div class=eyebrow>武將資料庫 · 可依星級即時查看</div>
       <h1 id=pageTitle>武將技能檢視表</h1>
     </div>
   </header>
@@ -29,13 +29,13 @@
         </div>
         <div class=star-rating-item>
           <div class=label-row>
-            <span class=name><span class="season swatch"></span>預計推出賽季</span>
+            <span class=name><span class="season swatch"></span>劇本賽季</span>
             
             <span class=info-tip tabindex=0 aria-describedby=seasonTip>?
               <span class=info-tip-bubble role=tooltip id=seasonTip>
-                預計推出的賽季是依照「賽季劇本編號」來決定，並不是按照台服實際推出的賽季順序。<br><br>
-                例如目前台服的 S2 使用的是陸服 S3 的劇本，而台服 S3 預計則會對應到陸服 S5 劇本。<br><br>
-                另外，部分武將目前的星級效果可能還不完整，後續也有可能在其他賽季中陸續補齊。
+                「劇本賽季」是遊戲內部用來區分各賽季玩法內容的編號，跟大家實際玩到的賽季順序不一定相同。<br><br>
+                台服賽季對應的劇本：S1 → 劇本 S1、S2 → 劇本 S2、S3 → 劇本 S5、S4 → 劇本 S6。<br><br>
+                武將實際會在哪個賽季登場，請以伺服器實際開放的為準。
               </span>
             </span>
           </div>
@@ -61,11 +61,16 @@
             <span class=toggle-track><span class=toggle-thumb></span></span>
           </label>
           <span class=toggle-label>陸服資料</span>
+          <span class=info-tip tabindex=0 aria-describedby=mainlandTip>?
+            <span class=info-tip-bubble role=tooltip id=mainlandTip>
+              開啟後改用陸服版本的數值；台服尚未更新的內容可能會與此不同。
+            </span>
+          </span>
         </div>
       </div>
       </div>
       
-      <button type=button class=panel-toggle id=panelToggle aria-label=切換選單顯示範圍 title="點擊全開 / 全關 · 上下拖曳逐列收合 / 展開">
+      <button type=button class=panel-toggle id=panelToggle aria-label=切換選單顯示範圍 title="點一下：全部展開／收起 · 按住上下拖曳：一列一列調整">
         <span class=panel-summary id=panelSummary></span>
         <span class=panel-stage>
           <span id=panelStageLabel></span>
@@ -129,6 +134,11 @@
             <span class=toggle-track><span class=toggle-thumb></span></span>
           </label>
           <span class=toggle-label>陸服資料</span>
+          <span class=info-tip tabindex=0 aria-describedby=calcMainlandTip>?
+            <span class=info-tip-bubble role=tooltip id=calcMainlandTip>
+              開啟後改用陸服版本的數值；台服尚未更新的內容可能會與此不同。
+            </span>
+          </span>
         </div>
       </div>
     </section>
@@ -137,8 +147,8 @@
       <h2 class=calc-step-title><span class=calc-step-no>3</span>屬性與模擬配點</h2>
       <div class=calc-result id=calcResult></div>
       <p class=calc-note>
-        基礎值 = 基礎屬性 + 每級成長 × 等級（不含專武與寶石加成，遊戲內顯示值會再加上這些）。<br>
-        可分配點數 = 等級點數（Lv10 / 20 / 30 / 40 / 50 各達到時為 10 / 20 / 30 / 40 / 50 點）＋ 1 星至目前星級的屬性點。
+        <b>屬性值</b>：武將的初始屬性，加上每升一級增加的數值（不含專武與寶石，遊戲內看到的會再高一些）。<br>
+        <b>可分配點數</b>：武將每到 Lv10、20、30、40、50 各獲得 10 點，再加上升星獲得的屬性點。
       </p>
     </section>
   </main>
@@ -151,8 +161,8 @@
           <span class=name><span class="season swatch"></span>劇本賽季</span>
           <span class=info-tip tabindex=0 aria-describedby=resSeasonTip>?
             <span class=info-tip-bubble role=tooltip id=resSeasonTip>
-              依陸服的賽季劇本編號區分，不是台服實際的賽季順序。<br><br>
-              目前台服的 S2 使用陸服 S3 的劇本，台服 S3 預計對應陸服 S5 劇本。
+              「劇本賽季」是遊戲內部用來區分各賽季玩法內容的編號，跟大家實際玩到的賽季順序不一定相同。<br><br>
+              台服賽季對應的劇本：S1 → 劇本 S1、S2 → 劇本 S2、S3 → 劇本 S5、S4 → 劇本 S6。這裡只列出台服有使用的劇本。
             </span>
           </span>
         </div>
@@ -171,8 +181,19 @@
     </details>
 
     <section class="calc-step panel">
-      <h2 class=calc-step-title>守軍資料</h2>
-      <p class=res-tip><span class=res-tip-icon aria-hidden=true>i</span>推薦攻略隊伍為遊戲內判斷的基準，僅供參考；部曲中最低等級的武將低於經驗門檻時，獲得的經驗會衰減為 <b id=resExpRate>85%</b>。</p>
+      <h2 class=calc-step-title>守軍資料
+        
+        <span class=res-skill-des-toggle>
+          <label class=toggle-switch>
+            <input type=checkbox id=resSkillDesAll>
+            <span class=toggle-track><span class=toggle-thumb></span></span>
+          </label>
+          <label class=toggle-label for=resSkillDesAll>展開全部技能說明</label>
+        </span>
+      </h2>
+      <p class=res-tip><span class=res-tip-icon aria-hidden=true>i</span>推薦隊伍是遊戲內建的參考標準，實際打不打得過仍視陣容而定。隊伍中只要有武將等級低於門檻，獲得的經驗會降為 <b id=resExpRate>85%</b>。</p>
+      
+      <div class=res-diff id=resSeasonDiff></div>
       <div class=res-cards id=resGarrison></div>
     </section>
   </main>
@@ -188,9 +209,10 @@
     <p class=star-dialog-note>技能描述已包含星級獲得的增益；已達目前設定星級的效果以亮色標示。</p>
   </dialog>
 
-  <footer class=page-footer>資料來源：遊戲檔案解包 (289)</footer>
+  
+  <footer class=page-footer>資料來源：遊戲內資料整理<span id=dataVersion></span></footer>
 
   
-  <script type=module src=app.69b08769.js></script>
+  <script type=module src=app.21cfbc73.js></script>
 
 
