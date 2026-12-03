@@ -1,0 +1,2 @@
+!function(){var e=document.getElementById("themeSelect");e&&(e.value=document.documentElement.dataset.theme||"original",e.addEventListener("change",function(){var t,a,n;t=e.value,a=document.documentElement,n="original"!==t,a.classList.toggle("is-themed",n),n?a.dataset.theme=t:delete a.dataset.theme;try{localStorage.setItem("theme",e.value)}catch(e){}}))}();
+//# sourceMappingURL=app.48ab3066.js.map
