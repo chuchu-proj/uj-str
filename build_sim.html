@@ -57,6 +57,7 @@ button, input { font: inherit; color: inherit; }
   .res input, .res .rate input { width: 100%; min-width: 0; }
   .res .rate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .hoard-chip { justify-content: center; }
+  .topbar > #hoardOpen, .topbar > #boxOpen { grid-column: span 3; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
   .toggle { justify-content: center; }
 }
 .hoard { width: min(560px, calc(100vw - 32px)); }
@@ -75,6 +76,16 @@ button, input { font: inherit; color: inherit; }
 .hoard-sub { grid-column: 1 / -1; color: var(--gold); font: 900 15px/1 var(--serif); margin-top: 6px; }
 .hoard-preview { margin-top: 12px; padding: 8px 10px; background: #111314; border: 1px solid #2f3435; border-radius: 6px; font-size: 13px; line-height: 1.7; }
 @media (max-width: 520px) { .hoard-grid { grid-template-columns: 1fr; } }
+.hoard-grid label.chk input.buy-n { width: 56px; }
+.box-adds { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; font-size: 14px; }
+.box-adds .empty { color: var(--muted); font-size: 13px; }
+.box-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.box-row input { background: #0d0f10; border: 1px solid #4a4f50; border-radius: 4px; padding: 4px 6px; color: var(--text); font: inherit; color-scheme: dark; }
+.box-row input[data-w], .box-row input[data-k] { width: 64px; text-align: center; }
+.box-row .cnt { white-space: nowrap; color: var(--muted); }
+.box-row input[data-at] { flex: 1 1 190px; min-width: 0; }
+.box-row .btn { padding: 2px 10px; }
+.box-row.past input[data-at] { border-color: var(--red, #d65a4a); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn.gold { background: linear-gradient(#e9c77f, #b68b3d); color: #241a08; border-color: #f2d699; font-weight: 700; }
 .btn.cream { background: linear-gradient(#f6efdc, #e2d6b8); color: var(--cream-text); border: 2px solid #c9b88f;
@@ -281,6 +292,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   <button class="btn gold" data-ocr-mode="build">辨識建築</button>
   <button class="btn gold" data-ocr-mode="res">辨識資源</button>
   <button class="btn hoard-chip" id="hoardOpen" title="屯田設定：屯田令數量、資源點等級、聯盟加成、每日購買">屯田令 <b id="hoardCnt">–</b>/10 <span id="hoardTimer"></span></button>
+  <button class="btn hoard-chip" id="boxOpen" title="自選資源箱：可換成木材、石料或銅錢任一種；設定持有量與預計補入">自選箱 <b id="boxCnt">–</b> <span id="boxNext"></span></button>
   <label class="toggle" title="分開計算：每種資源各自足夠才升級。總資源量（最快）：合計足夠就升級，缺的立刻用屯田令補。最少屯田令：與「最快」同時完成，但每一步等到資源各自足夠才升，只在期限到時才用屯田令補。">計算
     <select id="calcMode"><option value="split">分開計算</option><option value="pooled">總資源量（最快）</option><option value="lean">最少屯田令</option></select></label>
   <button class="btn" id="timeMode" title="切換時間顯示：剩餘時間（約 3 小時後）／實際時間點（11/03 14:25）">時間：剩餘時間</button>
@@ -326,7 +338,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   <div class="hoard-grid">
     <label>目前屯田令 <span><input type="number" id="hdCount" min="0" max="10"> / 10</span></label>
     <label>下一個恢復剩餘 <input id="hdNext" placeholder="2:15" title="時:分"></label>
-    <label class="chk" title="每日 0 時（UTC+8）重置"><input type="checkbox" id="hdBuy"> 每日購買 3 個</label>
+    <label class="chk" title="每日 0 時（UTC+8）重置"><input type="checkbox" id="hdBuy"> 每日購買 <input type="number" id="hdBuyN" class="buy-n" min="1" max="99"> 個</label>
     <label class="chk sub"><input type="checkbox" id="hdBought"> 今天已買</label>
     <label>資源點等級 <input type="number" id="hdLv" min="0" max="15" title="屯田的資源點等級；資源點類型可自由轉換，所以三種資源收益相同"></label>
     <label>聯盟科技屯田加成 <span><input type="number" id="hdUnion" min="0" step="0.1"> %</span></label>
@@ -335,6 +347,23 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
     <button class="btn" id="hdClose">取消</button>
     <button class="btn gold" id="hdSave">儲存</button>
+  </div>
+</dialog>
+
+<dialog id="boxDlg" class="hoard">
+  <h3>自選資源箱</h3>
+  <div class="hoard-grid">
+    <label>持有「一萬」箱 <span><input type="number" id="bxHeldW" min="0" placeholder="0"> 箱</span></label>
+    <label>持有「一千」箱 <span><input type="number" id="bxHeldK" min="0" placeholder="0"> 箱</span></label>
+  </div>
+  <div id="bxTotal" class="hoard-preview" style="margin-top:8px"></div>
+  <div class="hoard-sub" style="margin-top:14px">預計補入</div>
+  <div id="bxAdds" class="box-adds"></div>
+  <button class="btn" id="bxAdd">＋ 新增補入</button>
+  <div class="hoard-preview">自選資源箱可換成木材、石料或銅錢任一種。計算路徑時缺哪種資源就先用自選箱補（優先於屯田令）；預計補入的時間一到，會自動併入持有量。</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+    <button class="btn" id="bxClose">取消</button>
+    <button class="btn gold" id="bxSave">儲存</button>
   </div>
 </dialog>
 
@@ -482,8 +511,9 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   state.pooled = state.calcMode !== "split";
   const CALC_NAME = { split: "分開計算", pooled: "總資源量（最快）", lean: "最少屯田令" };
 
-  // ---------- 屯田（TunTian.lua：上限 10、每 3 小時恢復 1 個、每次消耗 1 個並取得資源點 24 小時產量、每日可買 3 個） ----------
-  const HOARD = { cap: 10, recoverMs: 3 * 3600e3, hours: 24, buyPerDay: 3 };
+  // ---------- 屯田（TunTian.lua：上限 10、每 3 小時恢復 1 個、每次消耗 1 個並取得資源點 24 小時產量、每日可買數量由玩家設定，預設 3 個） ----------
+  const HOARD = { cap: 10, recoverMs: 3 * 3600e3, hours: 24 };
+  const buyPerDay = () => Math.max(1, Math.round(+state.hoard.buyN || 3));
   // s5 資源點每小時產量（ResourceGroundSeason，四種資源點共用），索引 = 等級 0–15
   const RES_GROUND_OUTPUT = [0, 300, 600, 900, 1500, 2100, 2700, 3300, 3900, 4200, 4500, 4800, 5100, 5400, 5700, 6000];
   const DAY_MS = 86400e3, TZ_MS = 8 * 3600e3;
@@ -515,8 +545,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const recover = isFinite(hours) && end >= first ? Math.floor((end - first) / HOARD.recoverMs) + 1 : 0;
     let buy = 0;
     if (state.hoard.buy && isFinite(hours)) {
-      if (state.hoard.boughtDay !== dayIndex(now)) buy += HOARD.buyPerDay;
-      buy += HOARD.buyPerDay * (dayIndex(end) - dayIndex(now));
+      if (state.hoard.boughtDay !== dayIndex(now)) buy += buyPerDay();
+      buy += buyPerDay() * (dayIndex(end) - dayIndex(now));
     }
     return { current: cur.count, recover, buy, total: cur.count + recover + buy };
   }
@@ -528,7 +558,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       held: cur.count,
       next: cur.next != null ? (cur.next - now) / 3600e3 : null,              // 下一個恢復（滿額時暫停）
       buy: !!h.buy,
-      buyLeft: h.buy && h.boughtDay !== dayIndex(now) ? HOARD.buyPerDay : 0,  // 當日剩餘可購買數
+      buyLeft: h.buy && h.boughtDay !== dayIndex(now) ? buyPerDay() : 0,  // 當日剩餘可購買數
+      buyN: buyPerDay(),
       mid: h.buy ? ((dayIndex(now) + 1) * DAY_MS - TZ_MS - now) / 3600e3 : Infinity,  // 下一個 UTC+8 0 時
       used: 0, bought: 0,
     };
@@ -542,7 +573,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       if (H.next != null && ev === H.next) {
         H.held++;
         H.next = H.held >= HOARD.cap ? null : H.next + HOARD.recoverMs / 3600e3;
-      } else { H.buyLeft = HOARD.buyPerDay; H.mid += 24; }
+      } else { H.buyLeft = H.buyN; H.mid += 24; }
     }
   }
   function hoardTake(H, T) {
@@ -556,12 +587,84 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     return false;
   }
   const hoardNextEvent = H => Math.min(H.next == null ? Infinity : H.next, H.buy ? H.mid : Infinity);
+
+  // ---------- 自選資源箱：可換成任一種資源；分「一千」與「一萬」兩種箱子 ----------
+  // state.box = { k: 千箱數, w: 萬箱數, adds: 預計補入 [{ at: 時間戳, k, w }] }
+  const BOX_K = 1000, BOX_W = 10000;
+  const boxAmt = c => (+c.k || 0) * BOX_K + (+c.w || 0) * BOX_W;
+  // 舊格式（以數量記錄）換成箱數
+  const toBoxCnt = amt => { amt = Math.max(0, +amt || 0); const w = Math.floor(amt / BOX_W); return { k: Math.round((amt - w * BOX_W) / BOX_K), w }; };
+  // 用掉 used 的量：先開千箱、不夠再開萬箱（開了就整箱用掉，剩的進庫存）
+  function boxConsume(c, used) {
+    let k = +c.k || 0, w = +c.w || 0, u = Math.max(0, used - 1e-6);
+    const uk = Math.min(k, Math.ceil(u / BOX_K)); k -= uk; u -= uk * BOX_K;
+    if (u > 0) w = Math.max(0, w - Math.ceil(u / BOX_W));
+    return { k, w };
+  }
+  if (!state.box) state.box = { k: 0, w: 0, adds: [] };
+  if (!Array.isArray(state.box.adds)) state.box.adds = [];
+  if ("held" in state.box) { Object.assign(state.box, toBoxCnt(state.box.held)); delete state.box.held; }
+  state.box.adds = state.box.adds.map(a => "amt" in a ? { at: a.at, ...toBoxCnt(a.amt) } : a);
+  const boxHeld = () => boxAmt(state.box);
+  // 補入時間已到的併入持有量；回傳是否有變動
+  function settleBox(now = Date.now()) {
+    const b = state.box;
+    b.adds.sort((x, y) => x.at - y.at);
+    let changed = false;
+    while (b.adds.length && b.adds[0].at <= now) { const a = b.adds.shift(); b.k = (+b.k || 0) + (+a.k || 0); b.w = (+b.w || 0) + (+a.w || 0); changed = true; }
+    return changed;
+  }
+  settleBox();
+  const boxActive = () => boxHeld() > 0 || state.box.adds.length > 0;
+  const boxCntText = c => [c.w ? `一萬×${c.w}` : "", c.k ? `一千×${c.k}` : ""].filter(Boolean).join("、") || "0";
+  // 模擬用：時間以「從現在起的小時數」表示，與屯田令一致；箱子視為可拆分的資源量
+  function boxSimInit(now = Date.now()) {
+    return { held: boxHeld(), used: 0, i: 0,
+      adds: state.box.adds.map(a => ({ h: (a.at - now) / 3600e3, amt: boxAmt(a) })).sort((a, b) => a.h - b.h) };
+  }
+  function boxAdvance(B, T) { while (B.i < B.adds.length && B.adds[B.i].h <= T + 1e-9) B.held += B.adds[B.i++].amt; }
+  const boxNext = B => B && B.i < B.adds.length ? B.adds[B.i].h : Infinity;
+  // 用自選箱補足各資源缺口（缺最多的先補）；add 為要加進庫存的量，rec 記錄本步自選箱用量
+  function boxFill(B, shortOf, add, rec) {
+    for (const k of RES.slice().sort((a, b) => shortOf(b) - shortOf(a))) {
+      const v = Math.min(B.held, Math.max(0, shortOf(k)));
+      if (v <= 1e-6) continue;
+      B.held -= v; B.used += v; add[k] += v; rec[k] += v;
+    }
+  }
+  // 最早可升級的等待時間：f(el) = 從 t 起再等 el 小時後仍缺的量（隨時間不增），需 ≤ 當時可用的自選箱
+  function boxWait(B, t, f) {
+    let b = B.held, i = B.i, start = 0;
+    while (i < B.adds.length && B.adds[i].h <= t + 1e-9) b += B.adds[i++].amt;
+    for (;;) {
+      if (f(start) <= b + 1e-6) return start;
+      const end = i < B.adds.length ? B.adds[i].h - t : Infinity;
+      const hi0 = isFinite(end) ? end : 1e7;
+      if (f(hi0) <= b + 1e-6) {
+        let lo = start, hi = hi0;
+        for (let n = 0; n < 64; n++) { const m = (lo + hi) / 2; if (f(m) <= b + 1e-6) hi = m; else lo = m; }
+        return hi;
+      }
+      if (!isFinite(end)) return Infinity;
+      start = end; b += B.adds[i++].amt;
+    }
+  }
+  const fmtWan = n => Math.abs(n) >= 10000 ? (Math.round(n / 1000) / 10) + "萬" : fmt(Math.round(n));
+  function renderBoxChip() {
+    const b = state.box;
+    $("boxCnt").textContent = !boxActive() ? "–" : fmtWan(boxHeld());
+    $("boxCnt").title = `持有：${boxCntText(b)}`;
+    const nx = b.adds[0];
+    $("boxNext").textContent = !nx ? "" : `+${fmtWan(boxAmt(nx))} ${fmtClock(nx.at - Date.now()).replace(/:\d+$/, "")}`;
+    $("boxNext").title = nx ? `下一次補入：${new Date(nx.at).toLocaleString()}（${boxCntText(nx)}）` : "";
+  }
   // 最激進的屯田策略：缺哪種資源就立刻用屯田令（含當日購買額度）補，仍不足才等待產出或下一個屯田令
-  function tokenStep(st, S, R, H, t, Y) {
+  function tokenStep(st, S, R, H, t, Y, B, rec) {
     let el = 0;
     const add = { Wood: 0, Metal: 0, Money: 0 }, use = { Wood: 0, Metal: 0, Money: 0 };
     const short = k => st.cost[k] - (S[k] + R[k] * el + add[k]);
     for (let guard = 0; guard < 10000; guard++) {
+      if (B) { boxAdvance(B, t + el); boxFill(B, short, add, rec); }   // 先用自選箱，再用屯田令
       for (;;) {
         const k = RES.filter(x => short(x) > 1e-6).sort((a, b) => short(b) - short(a))[0];
         if (!k || !hoardTake(H, t + el)) break;
@@ -576,7 +679,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
         wProd = Math.max(wProd, v / R[x]);
       }
       hoardAdvance(H, t + el);
-      const ev = hoardNextEvent(H) - (t + el);
+      const ev = Math.min(hoardNextEvent(H), boxNext(B)) - (t + el);
       if (ev < wProd) { el += Math.max(0, ev); continue; }
       if (!isFinite(wProd)) return { wait: Infinity, lack };
       el += wProd;
@@ -705,17 +808,20 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const sum = o => RES.reduce((a, k) => a + o[k], 0);
     const tokenModel = mode === "pooled" && hoardReady();
     const H = tokenModel ? hoardSimInit() : null, Y = tokenModel ? hoardYield() : 0;
+    const BX = boxActive() ? boxSimInit() : null;
     let t = 0, blocked = null;
     const at = [];
     for (const st of steps) {
       let wait = 0, add = null, use = null;
+      const rec = { Wood: 0, Metal: 0, Money: 0 };
       if (tokenModel) {
-        const r = tokenStep(st, S, R, H, t, Y);
+        const r = tokenStep(st, S, R, H, t, Y, BX, rec);
         wait = r.wait; add = r.add; use = r.use;
         if (!isFinite(wait)) blocked = blocked || r.lack;
       } else if (mode === "pooled") {
-        const need = sum(st.cost) - sum(S);
-        if (need > 0) wait = sum(R) > 0 ? need / sum(R) : Infinity;
+        const need = sum(st.cost) - sum(S), sr = sum(R);
+        if (BX) wait = boxWait(BX, t, el => Math.max(0, need - sr * el));
+        else if (need > 0) wait = sr > 0 ? need / sr : Infinity;
         if (!isFinite(wait)) blocked = blocked || "all";
       } else {
         let split = 0, lack = null, limit = null;
@@ -725,11 +831,18 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
           if (R[k] <= 0) { split = Infinity; lack = lack || k; break; }
           if (need / R[k] > split) { split = need / R[k]; limit = k; }
         }
+        // 有自選箱時：等到「各資源缺口合計 ≤ 可用自選箱」即可升級
+        if (BX) split = boxWait(BX, t, el => RES.reduce((a, k) => a + Math.max(0, st.cost[k] - S[k] - R[k] * el), 0));
         wait = mode === "lean" ? Math.max(0, Math.min(t + split, deadline) - t) : split;
-        if (!isFinite(wait)) blocked = blocked || lack;
+        if (!isFinite(wait)) blocked = blocked || lack || "all";
         else if (limit) waitBy[limit] += wait;
       }
       if (!isFinite(wait)) { t = Infinity; at.push(Infinity); trace.push({ wait: Infinity }); continue; }
+      if (BX && !tokenModel) {
+        boxAdvance(BX, t + wait);
+        add = { Wood: 0, Metal: 0, Money: 0 };
+        boxFill(BX, k => st.cost[k] - S[k] - R[k] * wait, add, rec);
+      }
       t += wait;
       for (const k of RES) {
         S[k] += R[k] * wait + (add ? add[k] : 0) - st.cost[k];
@@ -738,17 +851,21 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       const res = PRODUCERS[st.bid];
       if (res) R[res] += hourly(st.bid, st.lev) - hourly(st.bid, st.lev - 1);
       at.push(t);
-      trace.push({ wait, t, stock: { ...S }, rate: { ...R }, hoard: use });
+      trace.push({ wait, t, stock: { ...S }, rate: { ...R }, hoard: use, box: RES.some(k => rec[k] > 0) ? rec : null });
     }
     const items = {};
     for (const k of RES) items[k] = Math.max(0, Math.round(-low[k]));
+    if (BX && isFinite(t)) boxAdvance(BX, t);
     return { hours: t, at, blocked, stock: S, rate: R, items, lowAt, trace, waitBy,
-      tokenModel, tokensUsed: H ? H.used : 0, bought: H ? H.bought : 0, hoardEnd: H && { held: H.held, next: H.next } };
+      tokenModel, tokensUsed: H ? H.used : 0, bought: H ? H.bought : 0, hoardEnd: H && { held: H.held, next: H.next },
+      boxUsed: BX ? BX.used : 0, boxEnd: BX && { held: BX.held, i: BX.i } };
   }
+  // 自選資源箱可補任一種資源的缺口
   const affordable = c => {
-    if (!state.pooled) return RES.every(k => state.stock[k] == null || state.stock[k] >= c[k]);
+    const bx = boxHeld();
+    if (!state.pooled) return RES.reduce((a, k) => a + (state.stock[k] == null ? 0 : Math.max(0, c[k] - state.stock[k])), 0) <= bx;
     if (!hasStock()) return true;
-    return RES.reduce((a, k) => a + (state.stock[k] || 0), 0) >= c.Wood + c.Metal + c.Money;
+    return RES.reduce((a, k) => a + (state.stock[k] || 0), 0) + bx >= c.Wood + c.Metal + c.Money;
   };
 
   // ---------- 繪製 ----------
@@ -936,6 +1053,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
         stats.push(stat("屯田", `${tl.tokensUsed} 次`, "gold", `每次 ${fmt(hoardYield())}${tl.bought ? `，其中購買 ${tl.bought} 個` : ""}；缺資源就立刻屯田`));
         stats.push(stat("完成時剩屯田令", tl.hoardEnd.held));
       }
+      if (tl.boxEnd) stats.push(stat("自選資源箱", fmtWan(tl.boxUsed), "gold",
+        `路徑中使用 ${fmt(Math.round(tl.boxUsed))}；完成時剩 ${fmt(Math.round(tl.boxEnd.held))}（含期間補入）；缺資源時先用自選箱再用屯田令`));
       // 只在「總資源量（最快）」時提示可改用「最少屯田令」（同一條路徑、同時完成）
       if (state.calcMode === "pooled") {
         const lean = timeline(p.steps, "lean"), Yd = hoardYield();
@@ -959,17 +1078,20 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       ${tl && isFinite(tl.hours) ? hoardAdvice(p.steps, tl) : ""}
       ${tl ? evaluateProducers(bid, target, plan) : ""}`;
     $("planSteps").innerHTML = p.steps.length ? `<table><thead><tr><th>#</th><th>建築</th><th>Lv</th><th>原因</th>
-      ${RES.map(k => `<th class="r">${RES_NAME[k]}</th>`).join("")}<th class="r">繁榮度</th>${tl ? '<th class="r">時間點</th>' : ""}${tl && tl.tokenModel ? "<th>升級前屯田</th>" : ""}</tr></thead><tbody>
+      ${RES.map(k => `<th class="r">${RES_NAME[k]}</th>`).join("")}<th class="r">繁榮度</th>${tl ? '<th class="r">時間點</th>' : ""}${tl && tl.boxUsed > 0 ? "<th>自選箱</th>" : ""}${tl && tl.tokenModel ? "<th>升級前屯田</th>" : ""}</tr></thead><tbody>
       ${p.steps.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${s.lev}</td><td class="reason-${s.reason}">${s.reason}</td>
         ${RES.map(k => `<td class="r num">${fmt(s.cost[k])}</td>`).join("")}<td class="r num">${fmt(s.clout)}</td>
-        ${tl ? `<td class="r">${fmtAt(tl.at[i], true)}</td>` : ""}${tl && tl.tokenModel ? `<td class="hoard-cell">${(u => u ? RES.filter(k => u[k]).map(k => `${RES_ICON[k]}×${u[k]}`).join(" ") : "")(tl.trace[i].hoard)}</td>` : ""}</tr>`).join("")}
+        ${tl ? `<td class="r">${fmtAt(tl.at[i], true)}</td>` : ""}${tl && tl.boxUsed > 0 ? `<td class="hoard-cell">${(u => u ? RES.filter(k => u[k] > 0).map(k => `${RES_ICON[k]} ${fmtWan(u[k])}`).join(" ") : "")(tl.trace[i].box)}</td>` : ""}${tl && tl.tokenModel ? `<td class="hoard-cell">${(u => u ? RES.filter(k => u[k]).map(k => `${RES_ICON[k]}×${u[k]}`).join(" ") : "")(tl.trace[i].hoard)}</td>` : ""}</tr>`).join("")}
       </tbody></table>` : "";
     $("applyPlan").disabled = !p.steps.length;
     $("planBox").hidden = false;
     $("planBox").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function spend(c) {
-    for (const k of RES) if (state.stock[k] != null) state.stock[k] = Math.max(0, state.stock[k] - c[k]);
+    let short = 0;
+    for (const k of RES) if (state.stock[k] != null) { short += Math.max(0, c[k] - state.stock[k]); state.stock[k] = Math.max(0, state.stock[k] - c[k]); }
+    // 不足的部分視為用自選資源箱補
+    if (short > 0 && boxHeld()) { Object.assign(state.box, boxConsume(state.box, short)); renderBoxChip(); }
   }
   function addProduction(bid, lev) {
     const res = PRODUCERS[bid];
@@ -1025,7 +1147,8 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     return {
       v: SHARE_VER, levels: { ...sim.levels }, stock: state.stock, stockAt: state.stockAt, rate: state.rate,
       priority: state.priority, calcMode: state.calcMode, timeAbs: !!state.timeAbs, selected: state.selected,
-      hoard: { count: h.count, at: h.at, nextAt: h.nextAt, buy: h.buy, boughtDay: h.boughtDay, lv: h.lv, union: h.union },
+      hoard: { count: h.count, at: h.at, nextAt: h.nextAt, buy: h.buy, buyN: buyPerDay(), boughtDay: h.boughtDay, lv: h.lv, union: h.union },
+      box: { k: +state.box.k || 0, w: +state.box.w || 0, adds: state.box.adds.map(a => ({ ...a })) },
       plan: !$("planBox").hidden && lastPlanArgs ? { bid: lastPlanArgs[0], target: lastPlanArgs[1] } : null,
     };
   }
@@ -1058,6 +1181,13 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     if (has(h.nextAt)) varint(h.nextAt / 1000);                     // 下一個屯田令恢復時間（秒）
     if (has(h.boughtDay)) varint(h.boughtDay);
     if (d.plan) out.push(bids.indexOf(d.plan.bid), d.plan.target);
+    // 附加欄位（舊連結沒有，讀取時資料結束就用預設值）：每日購買數、自選資源箱
+    // 每日購買數 +128 表示自選箱以箱數記錄（千箱、萬箱）
+    out.push((h.buyN || 3) | 128);
+    const bx = d.box || { k: 0, w: 0, adds: [] };
+    varint(bx.k || 0); varint(bx.w || 0);
+    out.push(Math.min(255, bx.adds.length));
+    bx.adds.slice(0, 255).forEach(a => { varint(a.at / 1000); varint(a.k || 0); varint(a.w || 0); });
     return bytesToB64(out);
   }
   function unpackShare(str) {
@@ -1083,7 +1213,21 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     if (flags & 64) hoard.nextAt = varint() * 1000;
     if (flags & 128) hoard.boughtDay = varint();
     const plan = flags & 16 ? { bid: bids[byte()], target: byte() } : null;
-    return { v: 2, levels, stock, rate, stockAt, priority, calcMode: CALC_CODES[flags & 3] || "split", timeAbs: !!(flags & 4), selected, hoard, plan };
+    hoard.buyN = 3;
+    let box;
+    if (pos < b.length) {
+      const bn = byte();
+      hoard.buyN = (bn & 127) || 3;
+      if (bn & 128) {
+        box = { k: varint(), w: varint(), adds: [] };
+        for (let n = byte(); n > 0; n--) { const at = varint() * 1000, k = varint(), w = varint(); box.adds.push({ at, k, w }); }
+      } else {   // 早期格式：以數量記錄
+        const held = varint();
+        box = { ...toBoxCnt(held ? held - 1 : 0), adds: [] };
+        for (let n = byte(); n > 0; n--) { const at = varint() * 1000, amt = varint(); box.adds.push({ at, ...toBoxCnt(amt) }); }
+      }
+    }
+    return { v: 2, levels, stock, rate, stockAt, priority, calcMode: CALC_CODES[flags & 3] || "split", timeAbs: !!(flags & 4), selected, hoard, plan, box };
   }
   const shareUrl = () => location.origin + location.pathname + "#z=" + packShare(sharePayload());
   async function copyText(text) {
@@ -1097,7 +1241,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     const d = sharePayload(), url = shareUrl();
     pendingShare = null;
     $("shareTitle").textContent = "分享設定";
-    $("shareBody").innerHTML = `<div class="tags">${["建築等級", "庫存與產量", "優先權重", CALC_NAME[d.calcMode], "屯田設定"].map(t => `<span class="tag on">${t}</span>`).join("")}
+    $("shareBody").innerHTML = `<div class="tags">${["建築等級", "庫存與產量", "優先權重", CALC_NAME[d.calcMode], "屯田設定", ...(boxActive() ? ["自選資源箱"] : [])].map(t => `<span class="tag on">${t}</span>`).join("")}
       ${d.plan ? `<span class="tag on" title="對方開啟後自動計算">路徑 ${esc(builds[d.plan.bid].name)} → Lv${d.plan.target}</span>` : `<span class="tag off" title="先按「計算路徑」再分享，可一併分享路徑">未含路徑</span>`}</div>`;
     $("shareUrl").value = url;
     $("shareAction").textContent = "複製連結";
@@ -1113,6 +1257,11 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
   function applyShare(d) {
     for (const k of ["stock", "rate", "priority", "calcMode", "timeAbs", "selected", "stockAt"]) if (d[k] !== undefined) state[k] = d[k];
     if (d.hoard) state.hoard = Object.assign(state.hoard, d.hoard);
+    if (d.box) {
+      const cnt = x => "amt" in x || "held" in x ? toBoxCnt(x.amt ?? x.held) : { k: +x.k || 0, w: +x.w || 0 };
+      state.box = { ...cnt(d.box), adds: (d.box.adds || []).map(a => ({ at: +a.at, ...cnt(a) })) };
+      settleBox(); renderBoxChip();
+    }
     state.pooled = state.calcMode !== "split";
     sim = new Sim(d.levels);
     settleStock(); save();
@@ -1188,6 +1337,14 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
         h.count = e.held; h.at = now;
         h.nextAt = e.next == null ? null : now + Math.max(0, e.next - lastPlan.tl.hours) * 3600e3;
         renderHoardChip();
+      }
+      if (lastPlan.tl.boxEnd) {
+        // 自選箱改為路徑完成時的持有量；路徑期間已補入的項目移除，之後的保留
+        const adds = state.box.adds.slice().sort((a, b) => a.at - b.at), n = lastPlan.tl.boxEnd.i;
+        const c = { k: +state.box.k || 0, w: +state.box.w || 0 };
+        for (const a of adds.slice(0, n)) { c.k += +a.k || 0; c.w += +a.w || 0; }
+        state.box = { ...boxConsume(c, lastPlan.tl.boxUsed), adds: adds.slice(n) };
+        renderBoxChip();
       }
     } else spend(lastPlan.totalCost());
     sim = new Sim(lastPlan.levels); lastPlan = null;
@@ -2109,6 +2266,7 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
     $("hdNext").dataset.orig = $("hdNext").value;   // 未修改時儲存會沿用原本精確的恢復時間戳
     $("hdCount").dataset.orig = $("hdCount").value;
     $("hdBuy").checked = !!h.buy;
+    $("hdBuyN").value = buyPerDay();
     $("hdBought").checked = h.boughtDay === dayIndex(Date.now());
     $("hdLv").value = h.lv || 0;
     $("hdUnion").value = h.union || 0;
@@ -2128,15 +2286,74 @@ dialog h3 { margin: 0 0 6px; font: 900 22px/1 var(--serif); color: var(--gold); 
       : keepNext ? cur.next
       : now + (rem != null ? Math.min(rem, HOARD.recoverMs) : HOARD.recoverMs);
     h.buy = $("hdBuy").checked;
+    h.buyN = Math.max(1, Math.min(99, Math.round(+$("hdBuyN").value || 3)));
     h.boughtDay = $("hdBought").checked ? dayIndex(now) : null;
     h.lv = Math.max(0, Math.min(15, Math.round(+$("hdLv").value || 0)));
     h.union = Math.max(0, +$("hdUnion").value || 0);
     save(); renderHoardChip(); $("hoardDlg").close();
     if (!$("planBox").hidden && lastPlanArgs) runPlan(...lastPlanArgs);
   });
-  renderHoardChip();
+  // ---------- 自選資源箱設定 ----------
+  const pad2 = n => String(n).padStart(2, "0");
+  const toLocalInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  const cntVal = n => n ? String(n) : "";
+  const boxRowHtml = (at, c) => `<div class="box-row${at && at <= Date.now() ? " past" : ""}"><input type="datetime-local" data-at value="${at ? toLocalInput(at) : ""}" title="預計補入的時間">
+    <span class="cnt">一萬 <input type="number" min="0" data-w placeholder="0" value="${cntVal(c && c.w)}"> 箱</span>
+    <span class="cnt">一千 <input type="number" min="0" data-k placeholder="0" value="${cntVal(c && c.k)}"> 箱</span>
+    <button class="btn" data-del title="移除">×</button></div>`;
+  const readCnt = (kEl, wEl) => ({ k: Math.max(0, Math.round(+kEl.value || 0)), w: Math.max(0, Math.round(+wEl.value || 0)) });
+  function boxDlgTotal() {
+    const held = readCnt($("bxHeldK"), $("bxHeldW"));
+    let add = 0;
+    for (const row of $("bxAdds").querySelectorAll(".box-row")) add += boxAmt(readCnt(row.querySelector("[data-k]"), row.querySelector("[data-w]")));
+    $("bxTotal").innerHTML = `目前持有合計 <b>${fmt(boxAmt(held))}</b>${add ? `，預計補入合計 <b>${fmt(add)}</b>` : ""}`;
+  }
+  function boxRowsEmpty() {
+    const el = $("bxAdds");
+    if (!el.querySelector(".box-row")) el.innerHTML = `<div class="empty">尚未設定補入，按「新增補入」加入預計取得的時間與數量。</div>`;
+  }
+  $("boxOpen").addEventListener("click", () => {
+    settleBox();
+    const b = state.box;
+    $("bxHeldW").value = cntVal(b.w); $("bxHeldK").value = cntVal(b.k);
+    $("bxAdds").innerHTML = b.adds.map(a => boxRowHtml(a.at, a)).join("");
+    boxRowsEmpty(); boxDlgTotal();
+    $("boxDlg").showModal();
+  });
+  $("bxAdd").addEventListener("click", () => {
+    const el = $("bxAdds"), d = new Date(Date.now() + 86400e3);
+    d.setMinutes(0, 0, 0);   // 預設明天同一個整點
+    el.querySelector(".empty")?.remove();
+    el.insertAdjacentHTML("beforeend", boxRowHtml(d.getTime(), null));
+    el.lastElementChild.querySelector("[data-w]").focus();
+  });
+  $("bxAdds").addEventListener("click", e => {
+    if (!e.target.closest("[data-del]")) return;
+    e.target.closest(".box-row").remove(); boxRowsEmpty(); boxDlgTotal();
+  });
+  $("boxDlg").addEventListener("input", boxDlgTotal);
+  $("bxAdds").addEventListener("input", e => {
+    const row = e.target.closest(".box-row"), v = row && row.querySelector("[data-at]").value;
+    if (row) row.classList.toggle("past", !!v && new Date(v).getTime() <= Date.now());
+  });
+  $("bxClose").addEventListener("click", () => $("boxDlg").close());
+  $("bxSave").addEventListener("click", () => {
+    const adds = [];
+    for (const row of $("bxAdds").querySelectorAll(".box-row")) {
+      const at = new Date(row.querySelector("[data-at]").value).getTime(), c = readCnt(row.querySelector("[data-k]"), row.querySelector("[data-w]"));
+      if (isFinite(at) && boxAmt(c) > 0) adds.push({ at, ...c });
+    }
+    state.box = { ...readCnt($("bxHeldK"), $("bxHeldW")), adds };
+    settleBox(); save(); renderBoxChip(); render(); $("boxDlg").close();
+    if (!$("planBox").hidden && lastPlanArgs) runPlan(...lastPlanArgs);
+  });
+
+  renderHoardChip(); renderBoxChip();
   setInterval(() => {
     renderHoardChip();
+    const boxChanged = settleBox();
+    if (boxChanged) { save(); refreshEconomy(); }
+    renderBoxChip();
     if (settleStock()) { save(); refreshEconomy(); }
   }, 1000);
   logSettings("載入");
